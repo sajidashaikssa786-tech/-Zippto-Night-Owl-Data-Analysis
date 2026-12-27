@@ -52,7 +52,17 @@ def table(by):
 st.subheader("By hour band")
 st.dataframe(table("band"), width="stretch")
 st.subheader("Margin per order by city (Rs)")
-st.bar_chart(table("city")["Margin per order (Rs)"])
+city_data = table("city").reset_index()
+city_data = city_data.rename(columns={"index": "City", "Margin per order (Rs)": "Margin"})
+city_data = city_data[["City", "Margin"]]
+st.vega_lite_chart(city_data, {
+    "mark": "bar",
+    "encoding": {
+        "x": {"field": "City", "type": "nominal"},
+        "y": {"field": "Margin", "type": "quantitative", "scale": {"zero": True}},
+    },
+}, width="stretch")
+st.dataframe(city_data, hide_index=True)
 st.subheader("Weekly trend")
 weekly = table("week")
 st.line_chart(weekly["Orders"])
